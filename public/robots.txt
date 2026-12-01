@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /requests
+Disallow: /profile
+
+Sitemap: https://workflow.example/sitemap.xml

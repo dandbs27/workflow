@@ -1,0 +1,59 @@
+name: WorkFlow CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: workflow
+          POSTGRES_USER: workflow
+          POSTGRES_PASSWORD: workflow_ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U workflow -d workflow"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 15
+    env:
+      DATABASE_URL: postgresql://workflow:workflow_ci_password@localhost:5432/workflow
+      NUXT_DATABASE_URL: postgresql://workflow:workflow_ci_password@localhost:5432/workflow
+      DATABASE_SSL: 'false'
+      DEMO_PASSWORD: workflow_ci_demo_password
+      SEED_DEMO_DATA: 'true'
+      NUXT_PUBLIC_SITE_URL: http://127.0.0.1:3000
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Static architecture and secret audits
+        run: |
+          npm run audit
+          npm run security:check
+      - name: Unit and integration tests
+        run: npm test
+      - name: Database migrations and demo seed
+        run: npm run db:setup:runtime
+      - name: Type check and lint
+        run: |
+          npm run typecheck
+          npm run lint
+      - name: Production build
+        run: npm run build
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+      - name: Critical end-to-end paths
+        run: npm run test:e2e

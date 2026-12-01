@@ -1,0 +1,48 @@
+{
+  "name": "workflow-fullstack",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "preview": "nuxt preview",
+    "typecheck": "nuxt typecheck",
+    "db:migrate": "node --env-file=.env server/db/migrate.mjs",
+    "db:seed": "node --env-file=.env server/db/seed.mjs",
+    "db:setup": "npm run db:migrate && npm run db:seed",
+    "audit": "node scripts/audit.mjs",
+    "test": "vitest run tests/unit tests/integration",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "test:e2e": "playwright test",
+    "lint": "eslint .",
+    "prebuild": "node scripts/generate-sitemap.mjs",
+    "perf:measure": "node scripts/performance-measure.mjs",
+    "perf:report": "node scripts/performance-measure.mjs",
+    "db:migrate:runtime": "node server/db/migrate.mjs",
+    "db:seed:runtime": "node server/db/seed.mjs",
+    "db:setup:runtime": "npm run db:migrate:runtime && npm run db:seed:runtime",
+    "security:check": "node scripts/check-secrets.mjs",
+    "release:check": "npm run audit && npm run security:check && npm run test:unit && npm run test:integration"
+  },
+  "dependencies": {
+    "@pinia/nuxt": "^0.11.2",
+    "nuxt": "^4.0.0",
+    "pg": "^8.16.3",
+    "pinia": "^3.0.3",
+    "vue": "^3.5.0",
+    "vue-router": "^4.5.0",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.15.5",
+    "typescript": "^5.8.0",
+    "vue-tsc": "^2.2.0",
+    "@types/node": "^22.15.30",
+    "@playwright/test": "^1.56.1",
+    "eslint": "^9.39.1",
+    "eslint-plugin-vue": "^10.5.1",
+    "typescript-eslint": "^8.46.4",
+    "vitest": "^4.0.8"
+  }
+}

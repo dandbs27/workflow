@@ -1,0 +1,1 @@
+<template><div class="app-shell"><AppHeader /><main class="page-wrap"><slot /></main><footer class="app-footer"><span>WorkFlow © 2026</span><span>Поддержка · Команда · Результат</span></footer></div></template>

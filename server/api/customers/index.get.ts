@@ -1,0 +1,2 @@
+import {requireUser,requireRole} from '../../utils/auth';import {db} from '../../db/pool'
+export default defineEventHandler(async event=>{const me=await requireUser(event);if(me.role==='Client'){const q=await db().query('SELECT id,name,contact_name AS "contactName",email FROM customers WHERE id=$1',[me.customerId]);return q.rows}requireRole(me,['Admin','Operator','Agent']);return (await db().query('SELECT id,name,contact_name AS "contactName",email FROM customers ORDER BY name')).rows})

@@ -1,0 +1,8 @@
+<script setup lang="ts">
+const {data,pending,error,refresh}=await useFetch<{items:{priority:string;minutes:number}[]}>('/api/admin/sla')
+const policies=ref<{priority:string;minutes:number}[]>([])
+watch(data,v=>{if(v)policies.value=v.items.map(x=>({...x}))},{immediate:true})
+const saving=ref(false);const notice=ref('')
+async function save(){saving.value=true;notice.value='';try{await $fetch('/api/admin/sla',{method:'PATCH',body:{policies:policies.value}});notice.value='Настройки SLA сохранены.';await refresh()}catch(e){notice.value=(e as {data?:{statusMessage?:string}}).data?.statusMessage||'Не удалось сохранить настройки.'}finally{saving.value=false}}
+</script>
+<template><section class="page-heading"><div><span class="eyebrow">АДМИНИСТРИРОВАНИЕ</span><h1>Настройка SLA</h1><p class="muted">Срок решения заявки для каждого приоритета</p></div></section><section class="panel state-panel" v-if="pending">Загрузка настроек…</section><section class="panel admin-panel" v-else-if="!error"><div v-for="p in policies" :key="p.priority" class="admin-row"><label :for="'sla-'+p.priority">{{p.priority}}</label><div><input :id="'sla-'+p.priority" v-model.number="p.minutes" type="number" min="1" max="525600"><span> минут</span></div></div><p class="muted">1–525 600 минут. Изменение SLA пересчитывает сроки активных заявок.</p><p v-if="notice" role="status">{{notice}}</p><button class="btn btn-primary" :disabled="saving||policies.length!==4" @click="save">{{saving?'Сохранение…':'Сохранить SLA'}}</button></section><section v-else class="panel state-panel">Не удалось загрузить SLA. <button class="btn btn-outline" @click="refresh()">Повторить</button></section></template>

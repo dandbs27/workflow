@@ -1,0 +1,4 @@
+import { loginSchema } from '../../../shared/utils/validation'
+import { db } from '../../db/pool'
+import { verifyPassword, createSession } from '../../utils/auth'
+export default defineEventHandler(async event=>{const parsed=loginSchema.safeParse(await readBody(event));if(!parsed.success)throw createError({statusCode:400,statusMessage:'Проверьте email и пароль'});const {email,password}=parsed.data;const q=await db().query('SELECT id,password_hash,active FROM users WHERE lower(email)=lower($1)',[email]);const user=q.rows[0];if(!user||!user.active||!verifyPassword(password,user.password_hash))throw createError({statusCode:401,statusMessage:'Неверный email или пароль'});await createSession(event,Number(user.id));return {user:(await db().query('SELECT id,name,email,role,customer_id AS "customerId",active FROM users WHERE id=$1',[user.id])).rows[0]}})

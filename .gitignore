@@ -1,0 +1,19 @@
+# Dependencies and generated output
+node_modules/
+.nuxt/
+.output/
+dist/
+coverage/
+playwright-report/
+test-results/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# Runtime uploads and local data
+storage/attachments/
+*.log
+.DS_Store
+Thumbs.db
