@@ -1,5 +1,5 @@
 # Reproducible single-container build for the course/demo deployment.
-FROM node:22-alpine
+FROM node:24-alpine
 WORKDIR /app
 ENV NITRO_HOST=0.0.0.0 NITRO_PORT=3000
 COPY package.json ./
